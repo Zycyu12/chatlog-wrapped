@@ -389,7 +389,7 @@ function exportCard(s) {
   x.fillStyle = 'rgba(255,255,255,.42)'; x.font = F(500, 26); x.textAlign = 'center';
   x.fillText('ChatLog Wrapped · 单文件本地 HTML · 开源', W / 2, H - 40);
 
-  if (Q.has('card')) {
+  if (Q.has('card') || window.__previewCard) {
     c.style.cssText = 'position:fixed;inset:0;z-index:99;width:100vw;height:100vh;object-fit:contain;background:#000';
     document.body.appendChild(c); return;
   }
@@ -446,8 +446,10 @@ drop.addEventListener('drop', e => {
   const rd = new FileReader(); rd.onload = () => start(parseChat(String(rd.result))); rd.readAsText(f, 'utf-8');
 });
 if (Q.has('demo')) $('#demo').click();
+window.__exportCard = () => report && exportCard(report);
 })();
 </script>
 </body>
 </html>
+
 
