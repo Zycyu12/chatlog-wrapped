@@ -46,11 +46,37 @@
 - **QQ**：聊天窗口右上角 `…` → 聊天记录 → 导出为 `.txt`（或消息管理器里导出）
 - **微信**：微信不提供官方 txt 导出，可用桌面端第三方导出工具生成 txt 后再拖进来
 
+### 🧩 懒人方案：NTQQ 一键导出（`qq_wrapped.py`）
+
+QQ 导出的 `.bak` 是加密的、打不开也不用手动折腾。Windows 上登录着 NTQQ 时，直接跑仓库里的 Python 脚本：
+
+```bash
+pip install sqlcipher3-wheels
+python qq_wrapped.py                 # 自动找本机 QQ 数据，导出到 ./wrapped_export
+python qq_wrapped.py --top 30        # 只导出消息最多的前 30 个会话
+```
+
+它做的事（**全程只读，不修改、不重启 QQ，不联网**）：
+
+1. 扫描 `QQ.exe` 进程内存，收集 16 位 ASCII 候选串
+2. 逐个试开本机 `nt_msg.db`（SQLCipher），命中即拿到数据库密钥（只留在内存，不写盘）
+3. 剥掉 1024 字节自定义头，读 `group_msg_table` / `c2c_msg_table`，解析 `40800` protobuf 消息体（文本、回复、图片、表情、文件、通话…）
+4. 顺手用同一把密钥读 `group_info.db` / `profile_info.db`，补上群名和群友昵称
+5. 按会话写出 `QQ_群聊_xxx.txt` / `QQ_私聊_xxx.txt`，直接拖进 `index.html` 出报告
+
+实测：7590 条消息、23 个会话一次导完，内存扫描约 1 分钟，密钥验证不到 1 秒。
+
+> 仅支持 Windows + 正在登录的 NTQQ；老版 QQ 或手机端记录不适用。
+
 ## 🖼️ 预览
 
 | 首页 | 年度报告长图 |
 | --- | --- |
 | ![home](./preview-home.png) | ![card](./preview-card.png) |
+
+真实数据（QQ 群聊 2874 条消息）跑出来的效果：
+
+![real](./preview-real.png)
 
 ## 🔐 隐私
 
